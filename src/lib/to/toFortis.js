@@ -1,5 +1,5 @@
-import { toFortisMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toFortisMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toFortisHash = hash(toFortisMap, { conversionMap: true })
 const toInitialFortisIndexHash = {
@@ -11,7 +11,7 @@ const toInitialFortisIndexHash = {
 	17: 8,
 	10: 9,
 	12: 13,
-	14: 13,
+	14: 13
 }
 const toFinalFortisIndexHash = {
 	1: 2,
@@ -19,7 +19,7 @@ const toFinalFortisIndexHash = {
 	25: 7,
 	26: 17,
 	20: 19,
-	23: 22,
+	23: 22
 }
 
 /**
@@ -49,9 +49,7 @@ export default function toFortis(str) {
 			const newInitialIndex = toInitialFortisIndexHash[initialIndex] || initialIndex
 			const newFinalIndex = toFinalFortisIndexHash[finalIndex] || finalIndex
 
-			result.push(
-				String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00)
-			)
+			result.push(String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00))
 		} else {
 			result.push(toFortisHash[char] || char)
 		}

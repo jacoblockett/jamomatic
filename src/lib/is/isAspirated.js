@@ -1,5 +1,5 @@
-import { aspiratedLetters } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { aspiratedLetters } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const aspiratedHash = hash(aspiratedLetters)
 

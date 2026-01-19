@@ -1,5 +1,5 @@
-import { toCompatMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toCompatMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toCompatHash = hash(toCompatMap, { conversionMap: true })
 

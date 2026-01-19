@@ -1,5 +1,5 @@
-import { toSingleConsonantMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toSingleConsonantMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toSingleConsonantHash = hash(toSingleConsonantMap, { conversionMap: true })
 const toInitialSingleConsonantIndexHash = {

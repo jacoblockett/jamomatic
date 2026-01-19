@@ -1,5 +1,5 @@
-import { toMedialMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toMedialMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toMedialHash = hash(toMedialMap, { conversionMap: true })
 

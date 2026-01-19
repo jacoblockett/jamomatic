@@ -1,5 +1,5 @@
-import { medialCompatLetters, medialLetters, medialSplitCompatLetters, medialSplitLetters } from "../utils/chars.js"
-import isSyllable from "./isSyllable.js"
+import { medialCompatLetters, medialLetters, medialSplitCompatLetters, medialSplitLetters } from "../../utils/chars.js"
+import isSyllable from "../is/isSyllable.js"
 
 /**
  * Extracts the medial vowel letter from the given Hangul syllable block.

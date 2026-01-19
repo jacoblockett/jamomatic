@@ -1,5 +1,5 @@
-import { toLenisMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toLenisMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toLenisHash = hash(toLenisMap, { conversionMap: true })
 const toInitialLenisIndexHash = {
@@ -11,7 +11,7 @@ const toInitialLenisIndexHash = {
 	17: 7,
 	10: 9,
 	13: 12,
-	14: 12,
+	14: 12
 }
 const toFinalLenisIndexHash = {
 	2: 1,
@@ -19,7 +19,7 @@ const toFinalLenisIndexHash = {
 	25: 7,
 	26: 17,
 	20: 19,
-	23: 22,
+	23: 22
 }
 
 /**
@@ -49,9 +49,7 @@ export default function toLenis(str) {
 			const newInitialIndex = toInitialLenisIndexHash[initialIndex] || initialIndex
 			const newFinalIndex = toFinalLenisIndexHash[finalIndex] || finalIndex
 
-			result.push(
-				String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00)
-			)
+			result.push(String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00))
 		} else {
 			result.push(toLenisHash[char] || char)
 		}

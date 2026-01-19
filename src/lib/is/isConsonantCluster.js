@@ -1,5 +1,5 @@
-import { consonantLetters, compositeLetters } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { consonantLetters, compositeLetters } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const consonantHash = hash(consonantLetters)
 const compositeHash = hash(compositeLetters)

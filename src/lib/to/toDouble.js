@@ -1,5 +1,5 @@
-import { toDoubleConsonantMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toDoubleConsonantMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toDoubleConsonantHash = hash(toDoubleConsonantMap, { conversionMap: true })
 const toInitialDoubleConsonantIndexHash = {

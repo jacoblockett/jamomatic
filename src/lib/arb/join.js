@@ -9,10 +9,10 @@ import {
 	compatToCompositeMap,
 	compositeLetters,
 	vowelLetters
-} from "../utils/chars.js"
-import hash from "../utils/hash.js"
-import isHangul from "./isHangul.js"
-import isSyllable from "./isSyllable.js"
+} from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
+import isHangul from "../is/isHangul.js"
+import isSyllable from "../is/isSyllable.js"
 import split from "./split.js"
 
 const vowelHash = hash(vowelLetters)

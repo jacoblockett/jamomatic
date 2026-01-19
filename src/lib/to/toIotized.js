@@ -1,5 +1,5 @@
-import { toIotizedMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toIotizedMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toIotizedHash = hash(toIotizedMap, { conversionMap: true })
 const toIotizedIndexHash = {
@@ -8,7 +8,7 @@ const toIotizedIndexHash = {
 	4: 6,
 	5: 7,
 	8: 12,
-	13: 17,
+	13: 17
 }
 
 /**
@@ -36,9 +36,7 @@ export default function toIotized(str) {
 			const finalIndex = base % 28
 			const newMedialIndex = toIotizedIndexHash[medialIndex] || medialIndex
 
-			result.push(
-				String.fromCodePoint(initialIndex * 588 + newMedialIndex * 28 + finalIndex + 0xac00)
-			)
+			result.push(String.fromCodePoint(initialIndex * 588 + newMedialIndex * 28 + finalIndex + 0xac00))
 		} else {
 			result.push(toIotizedHash[char] || char)
 		}

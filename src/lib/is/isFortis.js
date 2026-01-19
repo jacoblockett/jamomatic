@@ -1,5 +1,5 @@
-import { fortisLetters } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { fortisLetters } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const fortisHash = hash(fortisLetters)
 

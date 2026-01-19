@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert"
-import isNonCompatibility from "../src/lib/isNonCompatibility.js"
+import isNonCompatibility from "../src/lib/is/isNonCompatibility.js"
 
 test(`isNonCompatibility() | undefined input string`, () => {
 	assert.deepStrictEqual(isNonCompatibility(), false)

@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert"
-import split from "../src/lib/split.js"
+import split from "../src/lib/arb/split.js"
 
 test(`split(123) | input string is not a string`, () => {
 	assert.throws(() => split(123), TypeError)

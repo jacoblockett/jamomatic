@@ -1,5 +1,5 @@
-import { lenisLetters } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { lenisLetters } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const lenisHash = hash(lenisLetters)
 

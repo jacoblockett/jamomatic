@@ -1,5 +1,5 @@
-import { toInitialMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toInitialMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toInitialHash = hash(toInitialMap, { conversionMap: true })
 

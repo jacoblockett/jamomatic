@@ -1,5 +1,5 @@
-import { initialLetters, medialLetters, finalLetters } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { initialLetters, medialLetters, finalLetters } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const initialHash = hash(initialLetters)
 const medialHash = hash(medialLetters)

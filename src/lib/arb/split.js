@@ -10,9 +10,9 @@ import {
 	finalCompatLetters,
 	initialSplitLetters,
 	medialSplitLetters,
-	finalSplitLetters,
-} from "../utils/chars.js"
-import hash from "../utils/hash.js"
+	finalSplitLetters
+} from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const initialHash = hash(initialLetters)
 const medialHash = hash(medialLetters)

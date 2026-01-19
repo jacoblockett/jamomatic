@@ -1,5 +1,5 @@
-import { doubleConsonantLetters } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { doubleConsonantLetters } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const doubleConsonantHash = hash(doubleConsonantLetters)
 

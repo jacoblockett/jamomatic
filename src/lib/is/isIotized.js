@@ -1,5 +1,5 @@
-import { iotizedVowelLetters } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { iotizedVowelLetters } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const iotizedVowelHash = hash(iotizedVowelLetters)
 

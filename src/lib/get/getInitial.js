@@ -1,5 +1,10 @@
-import { initialCompatLetters, initialLetters, initialSplitCompatLetters, initialSplitLetters } from "../utils/chars.js"
-import isSyllable from "./isSyllable.js"
+import {
+	initialCompatLetters,
+	initialLetters,
+	initialSplitCompatLetters,
+	initialSplitLetters
+} from "../../utils/chars.js"
+import isSyllable from "../is/isSyllable.js"
 
 /**
  * Extracts the initial consonant letter from the given Hangul syllable block.

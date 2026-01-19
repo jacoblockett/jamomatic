@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert"
-import isIotized from "../src/lib/isIotized.js"
+import isIotized from "../src/lib/is/isIotized.js"
 
 test(`isIotized() | undefined input string`, () => {
 	assert.deepStrictEqual(isIotized(), false)

@@ -1,5 +1,5 @@
-import { finalCompatLetters, finalLetters, finalSplitCompatLetters, finalSplitLetters } from "../utils/chars.js"
-import isSyllable from "./isSyllable.js"
+import { finalCompatLetters, finalLetters, finalSplitCompatLetters, finalSplitLetters } from "../../utils/chars.js"
+import isSyllable from "../is/isSyllable.js"
 
 /**
  * Extracts the final consonant letter from the given Hangul syllable block.

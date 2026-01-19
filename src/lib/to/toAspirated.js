@@ -1,5 +1,5 @@
-import { toAspiratedMap } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { toAspiratedMap } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const toAspiratedHash = hash(toAspiratedMap, { conversionMap: true })
 const toInitialAspiratedIndexHash = {
@@ -11,7 +11,7 @@ const toInitialAspiratedIndexHash = {
 	8: 17,
 	9: 10,
 	12: 14,
-	13: 14,
+	13: 14
 }
 const toFinalAspiratedIndexHash = {
 	1: 24,
@@ -19,7 +19,7 @@ const toFinalAspiratedIndexHash = {
 	7: 25,
 	17: 26,
 	19: 20,
-	22: 23,
+	22: 23
 }
 
 /**
@@ -49,9 +49,7 @@ export default function toAspirated(str) {
 			const newInitialIndex = toInitialAspiratedIndexHash[initialIndex] || initialIndex
 			const newFinalIndex = toFinalAspiratedIndexHash[finalIndex] || finalIndex
 
-			result.push(
-				String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00)
-			)
+			result.push(String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00))
 		} else {
 			result.push(toAspiratedHash[char] || char)
 		}

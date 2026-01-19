@@ -1,5 +1,5 @@
-import { finalLetters } from "../utils/chars.js"
-import hash from "../utils/hash.js"
+import { finalLetters } from "../../utils/chars.js"
+import hash from "../../utils/hash.js"
 
 const finalHash = hash(finalLetters)
 
