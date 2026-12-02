@@ -2,25 +2,14 @@ import { toFortisMap } from "../../utils/chars.js"
 import hash from "../../utils/hash.js"
 
 const toFortisHash = hash(toFortisMap, { conversionMap: true })
-const toInitialFortisIndexHash = {
-	0: 1,
-	15: 1,
-	3: 4,
-	16: 4,
-	7: 8,
-	17: 8,
-	10: 9,
-	12: 13,
-	14: 13
-}
-const toFinalFortisIndexHash = {
-	1: 2,
-	24: 2,
-	25: 7,
-	26: 17,
-	20: 19,
-	23: 22
-}
+// prettier-ignore
+const toInitialFortis = new Int8Array([
+	1, 1, 2, 4, 4, 5, 6, 8, 8, 10, 10, 11, 13, 13, 13, 1, 4, 8, 18
+])
+// prettier-ignore
+const toFinalFortis = new Int8Array([
+	0, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 20, 21, 22, 23, 2, 25, 26, 27
+])
 
 /**
  * Converts all consonants into their fortis (tensed) form.
@@ -36,24 +25,29 @@ const toFinalFortisIndexHash = {
 export default function toFortis(str) {
 	if (typeof str !== "string") throw new TypeError("Expected str to be a string")
 
-	const result = []
+	let result = ""
 
-	for (const char of str) {
-		const charCode = char.codePointAt(0)
+	for (let i = 0; i < str.length; i++) {
+		const charCode = str.charCodeAt(i)
 
 		if (0xac00 <= charCode && charCode <= 0xd7a3) {
 			const base = charCode - 0xac00
-			const initialIndex = ~~(base / 588)
-			const medialIndex = ~~((base % 588) / 28)
+			const initialIndex = (base / 588) | 0
 			const finalIndex = base % 28
-			const newInitialIndex = toInitialFortisIndexHash[initialIndex] || initialIndex
-			const newFinalIndex = toFinalFortisIndexHash[finalIndex] || finalIndex
+			const newInitialIndex = toInitialFortis[initialIndex]
+			const newFinalIndex = toFinalFortis[finalIndex]
 
-			result.push(String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00))
+			if (newInitialIndex !== initialIndex || newFinalIndex !== finalIndex) {
+				const medialIndex = ((base % 588) / 28) | 0
+				result += String.fromCharCode(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00)
+			} else {
+				result += str[i]
+			}
 		} else {
-			result.push(toFortisHash[char] || char)
+			const ch = str[i]
+			result += toFortisHash[ch] ?? ch
 		}
 	}
 
-	return result.join("")
+	return result
 }
