@@ -29,3 +29,21 @@ test(`isHangul("1 한글!") | multiple syllable blocks with symbols/numbers`, ()
 test(`isHangul("1 한글!", { strict: true }) | multiple syllable blocks with symbols/numbers, strict mode on`, () => {
 	assert.deepStrictEqual(isHangul("1 한글!", { strict: true }), false)
 })
+
+test(`isHangul("12345!") | symbols and numbers without any Hangul return false`, () => {
+	assert.deepStrictEqual(isHangul("12345!"), false)
+	assert.deepStrictEqual(isHangul("   "), false)
+})
+
+test(`isHangul("\\u3164") | Hangul filler is not considered Hangul`, () => {
+	assert.deepStrictEqual(isHangul("\u3164"), false)
+})
+
+test(`isHangul("한글😀") | allows emoji in non-strict mode and rejects non-Hangul letters`, () => {
+	assert.deepStrictEqual(isHangul("한글😀"), true)
+	assert.deepStrictEqual(isHangul("한글中"), false)
+})
+
+test(`isHangul("한글", Object.freeze({})) | does not mutate options object`, () => {
+	assert.deepStrictEqual(isHangul("한글", Object.freeze({})), true)
+})

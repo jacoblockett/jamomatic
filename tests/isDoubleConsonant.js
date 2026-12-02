@@ -29,3 +29,13 @@ test(`isDoubleConsonant("ㅏ") | vowel letter`, () => {
 test(`isDoubleConsonant("a") | non-hangul letter`, () => {
 	assert.deepStrictEqual(isDoubleConsonant("a"), false)
 })
+
+test(`isDoubleConsonant("ᄁ") | non-compatibility double consonants return true`, () => {
+	assert.deepStrictEqual(isDoubleConsonant("ᄁ"), true)
+	assert.deepStrictEqual(isDoubleConsonant("ᆩ"), true)
+	assert.deepStrictEqual(isDoubleConsonant("ᆻ"), true)
+})
+
+test(`isDoubleConsonant("toString") | prototype properties return false`, () => {
+	assert.deepStrictEqual(isDoubleConsonant("toString"), false)
+})

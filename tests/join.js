@@ -45,3 +45,31 @@ test(`join("aㅎㅏㄴ!") | join with non-hangul characters`, () => {
 test(`join("aㅎㅏ@ㄴ!") | join with non-hangul characters in mixed positions`, () => {
 	assert.deepStrictEqual(join("aㅎㅏ@ㄴ!"), "a하@ㄴ!")
 })
+
+test(`join("ㅎㅏㄴㅏ") | carries final consonant before "ㅏ" (index 0)`, () => {
+	assert.deepStrictEqual(join("ㅎㅏㄴㅏ"), "하나")
+})
+
+test(`join("ㅇㅣㄹㄱㅓ") | splits composite final consonant before a vowel`, () => {
+	assert.deepStrictEqual(join("ㅇㅣㄹㄱㅓ"), "일거")
+})
+
+test(`join("ㄱㅅㅏ") | does not form final-only cluster in initial position`, () => {
+	assert.deepStrictEqual(join("ㄱㅅㅏ"), "ㄱ사")
+})
+
+test(`join("갇ㄷ갑ㅂ갖ㅈ") | does not form invalid double final consonants`, () => {
+	assert.deepStrictEqual(join("갇ㄷ"), "갇ㄷ")
+	assert.deepStrictEqual(join("갑ㅂ"), "갑ㅂ")
+	assert.deepStrictEqual(join("갖ㅈ"), "갖ㅈ")
+})
+
+test(`join("한!ㅏ") | handles punctuation and invalid sequences without RangeError`, () => {
+	assert.deepStrictEqual(join("한!ㅏ"), "한!ㅏ")
+	assert.deepStrictEqual(join("한ㄳㅏ"), "한ㄳㅏ")
+	assert.deepStrictEqual(join("한ㅏㅏ"), "하나ㅏ")
+})
+
+test(`join("ㅎㅏㄴ", Object.freeze({})) | does not mutate options object`, () => {
+	assert.deepStrictEqual(join("ㅎㅏㄴ", Object.freeze({})), "한")
+})

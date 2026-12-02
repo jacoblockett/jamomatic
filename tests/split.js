@@ -40,3 +40,23 @@ test(`split("하다", { group: true }) | splits simple hangul blocks into their 
 		["ㄷ", "ㅏ"]
 	])
 })
+
+test(`split("각") | converts loose non-compatibility jamo to compatibility by default`, () => {
+	assert.deepStrictEqual(split("각"), ["ㄱ", "ㅏ", "ㄱ"])
+})
+
+test(`split("ᆨᆩᆰ", { decouple: true }) | decouples loose non-compatibility final jamo accurately`, () => {
+	assert.deepStrictEqual(split("ᆨᆩᆰ", { decouple: true }), ["ㄱ", "ㄱ", "ㄱ", "ㄹ", "ㄱ"])
+})
+
+test(`split("ᄁᆰ", { compatibility: false, decouple: true }) | decouples loose non-compatibility jamo when compatibility is false`, () => {
+	assert.deepStrictEqual(split("ᄁᆰ", { compatibility: false, decouple: true }), ["ᄀ", "ᄀ", "ᆯ", "ᆨ"])
+})
+
+test(`split("ㄲㄳㅘ", { decouple: true }) | decouples loose compatibility composite letters`, () => {
+	assert.deepStrictEqual(split("ㄲㄳㅘ", { decouple: true }), ["ㄱ", "ㄱ", "ㄱ", "ㅅ", "ㅗ", "ㅏ"])
+})
+
+test(`split("한", Object.freeze({ decouple: true })) | does not mutate options object`, () => {
+	assert.deepStrictEqual(split("한", Object.freeze({ decouple: true })), ["ㅎ", "ㅏ", "ㄴ"])
+})

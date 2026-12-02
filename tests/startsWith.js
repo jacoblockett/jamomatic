@@ -45,3 +45,11 @@ test(`startsWith("늙다", "늘", { decouple: false }) | decoupling is off`, () 
 test(`startsWith("Korean 한글", "Korean 한") | non-hangul mixed with hangul`, () => {
 	assert.deepStrictEqual(startsWith("Korean 한글", "Korean 한"), true)
 })
+
+test(`startsWith("늙다", "ㄴㅡㄺ") | decouples loose composite letters in searchStr`, () => {
+	assert.deepStrictEqual(startsWith("늙다", "ㄴㅡㄺ"), true)
+})
+
+test(`startsWith("늙다", "늘", Object.freeze({})) | does not mutate options object`, () => {
+	assert.deepStrictEqual(startsWith("늙다", "늘", Object.freeze({})), true)
+})

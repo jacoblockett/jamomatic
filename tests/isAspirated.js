@@ -25,3 +25,14 @@ test(`isAspirated("ㄲ") | non-aspirated letter`, () => {
 test(`isAspirated("a") | non-hangul letter`, () => {
 	assert.deepStrictEqual(isAspirated("a"), false)
 })
+
+test(`isAspirated("ㅆ") | fortis ss is not aspirated`, () => {
+	assert.deepStrictEqual(isAspirated("ㅆ"), false)
+	assert.deepStrictEqual(isAspirated("ᄊ"), false)
+	assert.deepStrictEqual(isAspirated("ᆻ"), false)
+})
+
+test(`isAspirated("toString") | prototype properties return false`, () => {
+	assert.deepStrictEqual(isAspirated("toString"), false)
+	assert.deepStrictEqual(isAspirated("constructor"), false)
+})
