@@ -4,7 +4,6 @@ import {
 	initialSplitCompatLetters,
 	initialSplitLetters
 } from "../../utils/chars.js"
-import isSyllable from "../is/isSyllable.js"
 
 /**
  * Extracts the initial consonant letter from the given Hangul syllable block.
@@ -17,31 +16,26 @@ import isSyllable from "../is/isSyllable.js"
  * @param {object} [options]
  * @param {boolean} [options.compatibility] Converts the initial letter into its compatibility form (default: `true`)
  * @param {boolean} [options.decouple] Decomposes composite letters into their constituent letters (default: `false`)
- * @returns {string}
+ * @returns {string|string[]}
  */
-export default function getInitial(syllable, options = {}) {
+export default function getInitial(syllable, options) {
 	if (typeof syllable !== "string") throw new TypeError("Expected syllable to be a string")
 
-	if (!options || options.constructor !== Object) options = {}
-	if (typeof options.compatibility !== "boolean") options.compatibility = true
-	if (typeof options.decouple !== "boolean") options.decouple = false
+	if (syllable.length !== 1) return ""
 
-	if (!isSyllable(syllable)) return ""
+	const charCode = syllable.charCodeAt(0)
 
-	const charCode = syllable.codePointAt(0)
-	const initialIndex = ~~((charCode - 0xac00) / 588)
+	if (charCode < 0xac00 || charCode > 0xd7a3) return ""
 
-	if (options.compatibility) {
-		if (options.decouple) {
-			return initialSplitCompatLetters[initialIndex]
-		}
+	const hasOpts = options && options.constructor === Object
+	const compatibility = hasOpts && typeof options.compatibility === "boolean" ? options.compatibility : true
+	const decouple = hasOpts && typeof options.decouple === "boolean" ? options.decouple : false
 
-		return initialCompatLetters[initialIndex]
-	} else {
-		if (options.decouple) {
-			return initialSplitLetters[initialIndex]
-		}
+	const initialIndex = ((charCode - 0xac00) / 588) | 0
 
-		return initialLetters[initialIndex]
+	if (compatibility) {
+		return decouple ? initialSplitCompatLetters[initialIndex] : initialCompatLetters[initialIndex]
 	}
+
+	return decouple ? initialSplitLetters[initialIndex] : initialLetters[initialIndex]
 }

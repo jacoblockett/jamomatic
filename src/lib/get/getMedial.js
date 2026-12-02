@@ -1,5 +1,4 @@
 import { medialCompatLetters, medialLetters, medialSplitCompatLetters, medialSplitLetters } from "../../utils/chars.js"
-import isSyllable from "../is/isSyllable.js"
 
 /**
  * Extracts the medial vowel letter from the given Hangul syllable block.
@@ -14,31 +13,26 @@ import isSyllable from "../is/isSyllable.js"
  * @param {object} [options]
  * @param {boolean} [options.compatibility] Converts the medial letter into its compatibility form (default: `true`)
  * @param {boolean} [options.decouple] Decomposes composite letters into their constituent letters (default: `false`)
- * @returns {string}
+ * @returns {string|string[]}
  */
-export default function getMedial(syllable, options = {}) {
+export default function getMedial(syllable, options) {
 	if (typeof syllable !== "string") throw new TypeError("Expected syllable to be a string")
 
-	if (!options || options.constructor !== Object) options = {}
-	if (typeof options.compatibility !== "boolean") options.compatibility = true
-	if (typeof options.decouple !== "boolean") options.decouple = false
+	if (syllable.length !== 1) return ""
 
-	if (!isSyllable(syllable)) return ""
+	const charCode = syllable.charCodeAt(0)
 
-	const charCode = syllable.codePointAt(0)
-	const medialIndex = ~~(((charCode - 0xac00) % 588) / 28)
+	if (charCode < 0xac00 || charCode > 0xd7a3) return ""
 
-	if (options.compatibility) {
-		if (options.decouple) {
-			return medialSplitCompatLetters[medialIndex]
-		}
+	const hasOpts = options && options.constructor === Object
+	const compatibility = hasOpts && typeof options.compatibility === "boolean" ? options.compatibility : true
+	const decouple = hasOpts && typeof options.decouple === "boolean" ? options.decouple : false
 
-		return medialCompatLetters[medialIndex]
-	} else {
-		if (options.decouple) {
-			return medialSplitLetters[medialIndex]
-		}
+	const medialIndex = (((charCode - 0xac00) % 588) / 28) | 0
 
-		return medialLetters[medialIndex]
+	if (compatibility) {
+		return decouple ? medialSplitCompatLetters[medialIndex] : medialCompatLetters[medialIndex]
 	}
+
+	return decouple ? medialSplitLetters[medialIndex] : medialLetters[medialIndex]
 }

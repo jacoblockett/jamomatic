@@ -1,5 +1,4 @@
 import { finalCompatLetters, finalLetters, finalSplitCompatLetters, finalSplitLetters } from "../../utils/chars.js"
-import isSyllable from "../is/isSyllable.js"
 
 /**
  * Extracts the final consonant letter from the given Hangul syllable block.
@@ -14,31 +13,26 @@ import isSyllable from "../is/isSyllable.js"
  * @param {object} [options]
  * @param {boolean} [options.compatibility] Converts the final letter into its compatibility form (default: `true`)
  * @param {boolean} [options.decouple] Decomposes composite letters into their constituent letters (default: `false`)
- * @returns {string}
+ * @returns {string|string[]}
  */
-export default function getFinal(syllable, options = {}) {
+export default function getFinal(syllable, options) {
 	if (typeof syllable !== "string") throw new TypeError("Expected syllable to be a string")
 
-	if (!options || options.constructor !== Object) options = {}
-	if (typeof options.compatibility !== "boolean") options.compatibility = true
-	if (typeof options.decouple !== "boolean") options.decouple = false
+	if (syllable.length !== 1) return ""
 
-	if (!isSyllable(syllable)) return ""
+	const charCode = syllable.charCodeAt(0)
 
-	const charCode = syllable.codePointAt(0)
+	if (charCode < 0xac00 || charCode > 0xd7a3) return ""
+
+	const hasOpts = options && options.constructor === Object
+	const compatibility = hasOpts && typeof options.compatibility === "boolean" ? options.compatibility : true
+	const decouple = hasOpts && typeof options.decouple === "boolean" ? options.decouple : false
+
 	const finalIndex = (charCode - 0xac00) % 28
 
-	if (options.compatibility) {
-		if (options.decouple) {
-			return finalSplitCompatLetters[finalIndex]
-		}
-
-		return finalCompatLetters[finalIndex]
-	} else {
-		if (options.decouple) {
-			return finalSplitLetters[finalIndex]
-		}
-
-		return finalLetters[finalIndex]
+	if (compatibility) {
+		return decouple ? finalSplitCompatLetters[finalIndex] : finalCompatLetters[finalIndex]
 	}
+
+	return decouple ? finalSplitLetters[finalIndex] : finalLetters[finalIndex]
 }
