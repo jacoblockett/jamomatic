@@ -2,14 +2,10 @@ import { toIotizedMap } from "../../utils/chars.js"
 import hash from "../../utils/hash.js"
 
 const toIotizedHash = hash(toIotizedMap, { conversionMap: true })
-const toIotizedIndexHash = {
-	0: 2,
-	1: 3,
-	4: 6,
-	5: 7,
-	8: 12,
-	13: 17
-}
+// prettier-ignore
+const toMedialIotized = new Int8Array([
+	2, 3, 2, 3, 6, 7, 6, 7, 12, 9, 10, 11, 12, 17, 14, 15, 16, 17, 18, 19, 20
+])
 
 /**
  * Converts all vowels that can be iotized within the given string.
@@ -24,23 +20,26 @@ const toIotizedIndexHash = {
 export default function toIotized(str) {
 	if (typeof str !== "string") throw new TypeError("Expected str to be a string")
 
-	const result = []
+	let result = ""
 
-	for (const char of str) {
-		const charCode = char.codePointAt(0)
+	for (let i = 0; i < str.length; i++) {
+		const charCode = str.charCodeAt(i)
 
 		if (0xac00 <= charCode && charCode <= 0xd7a3) {
 			const base = charCode - 0xac00
-			const initialIndex = ~~(base / 588)
-			const medialIndex = ~~((base % 588) / 28)
-			const finalIndex = base % 28
-			const newMedialIndex = toIotizedIndexHash[medialIndex] || medialIndex
+			const medialIndex = ((base % 588) / 28) | 0
+			const newMedialIndex = toMedialIotized[medialIndex]
 
-			result.push(String.fromCodePoint(initialIndex * 588 + newMedialIndex * 28 + finalIndex + 0xac00))
+			if (newMedialIndex !== medialIndex) {
+				result += String.fromCharCode(charCode + (newMedialIndex - medialIndex) * 28)
+			} else {
+				result += str[i]
+			}
 		} else {
-			result.push(toIotizedHash[char] || char)
+			const ch = str[i]
+			result += toIotizedHash[ch] ?? ch
 		}
 	}
 
-	return result.join("")
+	return result
 }

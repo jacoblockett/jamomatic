@@ -16,11 +16,12 @@ const toCompatHash = hash(toCompatMap, { conversionMap: true })
 export default function toCompatibility(str) {
 	if (typeof str !== "string") throw new TypeError("Expected str to be a string")
 
-	const result = []
+	let result = ""
 
-	for (const char of str) {
-		result.push(toCompatHash[char] || char)
+	for (let i = 0; i < str.length; i++) {
+		const ch = str[i]
+		result += toCompatHash[ch] ?? ch
 	}
 
-	return result.join("")
+	return result
 }

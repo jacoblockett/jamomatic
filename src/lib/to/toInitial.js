@@ -16,11 +16,12 @@ const toInitialHash = hash(toInitialMap, { conversionMap: true })
 export default function toInitial(str) {
 	if (typeof str !== "string") throw new TypeError("Expected str to be a string")
 
-	const result = []
+	let result = ""
 
-	for (const char of str) {
-		result.push(toInitialHash[char] || char)
+	for (let i = 0; i < str.length; i++) {
+		const ch = str[i]
+		result += toInitialHash[ch] ?? ch
 	}
 
-	return result.join("")
+	return result
 }
