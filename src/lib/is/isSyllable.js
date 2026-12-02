@@ -5,15 +5,13 @@
  * isSyllable("한") // => true
  * isSyllable("ㅎ") // => false
  *
- * @param {value} value The value to check
+ * @param {unknown} value The value to check
  * @returns {boolean}
  */
 export default function isSyllable(value) {
-	if (typeof value !== "string" || value.length > 1) return false
+	if (typeof value !== "string" || value.length !== 1) return false
 
-	const charCode = value.codePointAt(0)
+	const charCode = value.charCodeAt(0)
 
-	if (0xac00 <= charCode && charCode <= 0xd7a3) return true
-
-	return false
+	return 0xac00 <= charCode && charCode <= 0xd7a3
 }
