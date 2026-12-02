@@ -10,13 +10,15 @@ import {
 	finalCompatLetters,
 	initialSplitLetters,
 	medialSplitLetters,
-	finalSplitLetters
+	finalSplitLetters,
+	compatToCompositeMap
 } from "../../utils/chars.js"
-import hash from "../../utils/hash.js"
 
-const initialHash = hash(initialLetters)
-const medialHash = hash(medialLetters)
-const finalHash = hash(finalLetters)
+const compatDecoupleMap = Object.create(null)
+for (let i = 0; i < compatToCompositeMap.length; i++) {
+	const [pair, composite] = compatToCompositeMap[i]
+	compatDecoupleMap[composite] = [pair[0], pair[1]]
+}
 
 /**
  * Splits the given string, deconstructing all of the hangul syllables into their constituent letters.
@@ -33,98 +35,105 @@ const finalHash = hash(finalLetters)
  * @param {boolean} [options.compatibility] Converts all letters from non-compatibility letters to compatibility letters (default: `true`)
  * @returns {string[]|string[][]}
  */
-export default function split(str, options = {}) {
+export default function split(str, options) {
 	if (typeof str !== "string") throw new TypeError(`Expected str to be a string`)
 
-	if (!options || options.constructor !== Object) options = {}
-	if (typeof options.group !== "boolean") options.group = false
-	if (typeof options.decouple !== "boolean") options.decouple = false
-	if (typeof options.compatibility !== "boolean") options.compatibility = true
+	const hasOpts = options && options.constructor === Object
+	const group = hasOpts && typeof options.group === "boolean" ? options.group : false
+	const decouple = hasOpts && typeof options.decouple === "boolean" ? options.decouple : false
+	const compatibility = hasOpts && typeof options.compatibility === "boolean" ? options.compatibility : true
 
-	let result = []
+	const initialTable = compatibility
+		? decouple
+			? initialSplitCompatLetters
+			: initialCompatLetters
+		: decouple
+			? initialSplitLetters
+			: initialLetters
+	const medialTable = compatibility
+		? decouple
+			? medialSplitCompatLetters
+			: medialCompatLetters
+		: decouple
+			? medialSplitLetters
+			: medialLetters
+	const finalTable = compatibility
+		? decouple
+			? finalSplitCompatLetters
+			: finalCompatLetters
+		: decouple
+			? finalSplitLetters
+			: finalLetters
 
-	for (let char of str) {
-		const charCode = char.codePointAt(0)
+	const result = []
+	const len = str.length
 
-		let temp = []
+	for (let i = 0; i < len; i++) {
+		const charCode = str.charCodeAt(i)
+		const target = group ? [] : result
 
 		if (0xac00 <= charCode && charCode <= 0xd7a3) {
 			const base = charCode - 0xac00
-			const initialIndex = ~~(base / 588)
-			const medialIndex = ~~((base % 588) / 28)
-			const finalIndex = base % 28
-			let initial, medial, final
-
-			if (options.compatibility && options.decouple) {
-				initial = initialSplitCompatLetters[initialIndex]
-				medial = medialSplitCompatLetters[medialIndex]
-				final = finalSplitCompatLetters[finalIndex]
-			} else if (options.compatibility) {
-				initial = initialCompatLetters[initialIndex]
-				medial = medialCompatLetters[medialIndex]
-				final = finalCompatLetters[finalIndex]
-			} else if (options.decouple) {
-				initial = initialSplitLetters[initialIndex]
-				medial = medialSplitLetters[medialIndex]
-				final = finalSplitLetters[finalIndex]
-			} else {
-				initial = initialLetters[initialIndex]
-				medial = medialLetters[medialIndex]
-				final = finalLetters[finalIndex]
-			}
+			const initial = initialTable[(base / 588) | 0]
+			const medial = medialTable[((base % 588) / 28) | 0]
+			const final = finalTable[base % 28]
 
 			if (typeof initial === "string") {
-				temp.push(initial)
+				target.push(initial)
 			} else {
-				temp = temp.concat(initial)
+				target.push(initial[0], initial[1])
 			}
 
 			if (typeof medial === "string") {
-				temp.push(medial)
+				target.push(medial)
 			} else {
-				temp = temp.concat(medial)
+				target.push(medial[0], medial[1])
 			}
 
 			if (final) {
 				if (typeof final === "string") {
-					temp.push(final)
+					target.push(final)
 				} else {
-					temp = temp.concat(final)
+					target.push(final[0], final[1])
 				}
 			}
-		} else if (options.compatibility && char in initialHash) {
-			if (options.decouple) char = initialSplitLetters[charCode - 0x1100]
-
-			if (typeof char === "string") {
-				temp.push(char)
+		} else if (0x1100 <= charCode && charCode <= 0x1112) {
+			const val = initialTable[charCode - 0x1100]
+			if (typeof val === "string") {
+				target.push(val)
 			} else {
-				temp = temp.concat(char)
+				target.push(val[0], val[1])
 			}
-		} else if (options.compatibility && char in medialHash) {
-			if (options.decouple) char = medialSplitLetters[charCode - 0x1161]
-
-			if (typeof char === "string") {
-				temp.push(char)
+		} else if (0x1161 <= charCode && charCode <= 0x1175) {
+			const val = medialTable[charCode - 0x1161]
+			if (typeof val === "string") {
+				target.push(val)
 			} else {
-				temp = temp.concat(char)
+				target.push(val[0], val[1])
 			}
-		} else if (options.compatibility && char in finalHash) {
-			if (options.decouple) char = finalSplitLetters[charCode - 0x11a8 - 1]
-
-			if (typeof char === "string") {
-				temp.push(char)
+		} else if (0x11a8 <= charCode && charCode <= 0x11c2) {
+			const val = finalTable[charCode - 0x11a8 + 1]
+			if (typeof val === "string") {
+				target.push(val)
 			} else {
-				temp = temp.concat(char)
+				target.push(val[0], val[1])
 			}
+		} else if (decouple && 0x3131 <= charCode && charCode <= 0x3163) {
+			const ch = str[i]
+			const pair = compatDecoupleMap[ch]
+			if (pair) {
+				target.push(pair[0], pair[1])
+			} else {
+				target.push(ch)
+			}
+		} else if (0xd800 <= charCode && charCode <= 0xdbff && i + 1 < len) {
+			target.push(str.slice(i, i + 2))
+			i++
 		} else {
-			temp = [char]
+			target.push(str[i])
 		}
 
-		if (options.group) {
-			result.push(temp)
-		} else {
-			result = result.concat(temp)
-		}
+		if (group) result.push(target)
 	}
 
 	return result
