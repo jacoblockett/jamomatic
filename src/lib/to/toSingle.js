@@ -2,17 +2,14 @@ import { toSingleConsonantMap } from "../../utils/chars.js"
 import hash from "../../utils/hash.js"
 
 const toSingleConsonantHash = hash(toSingleConsonantMap, { conversionMap: true })
-const toInitialSingleConsonantIndexHash = {
-	0: 1,
-	3: 4,
-	7: 8,
-	9: 10,
-	12: 13
-}
-const toFinalSingleConsonantIndexHash = {
-	1: 2,
-	19: 20
-}
+// prettier-ignore
+const toInitialSingle = new Int8Array([
+	0, 0, 2, 3, 3, 5, 6, 7, 7, 9, 9, 11, 12, 12, 14, 15, 16, 17, 18
+])
+// prettier-ignore
+const toFinalSingle = new Int8Array([
+	0, 1, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 19, 21, 22, 23, 24, 25, 26, 27
+])
 
 /**
  * Converts all consonants into their single consonant form.
@@ -28,24 +25,29 @@ const toFinalSingleConsonantIndexHash = {
 export default function toSingle(str) {
 	if (typeof str !== "string") throw new TypeError("Expected str to be a string")
 
-	const result = []
+	let result = ""
 
-	for (const char of str) {
-		const charCode = char.codePointAt(0)
+	for (let i = 0; i < str.length; i++) {
+		const charCode = str.charCodeAt(i)
 
 		if (0xac00 <= charCode && charCode <= 0xd7a3) {
 			const base = charCode - 0xac00
-			const initialIndex = ~~(base / 588)
-			const medialIndex = ~~((base % 588) / 28)
+			const initialIndex = (base / 588) | 0
 			const finalIndex = base % 28
-			const newInitialIndex = toInitialSingleConsonantIndexHash[initialIndex] || initialIndex
-			const newFinalIndex = toFinalSingleConsonantIndexHash[finalIndex] || finalIndex
+			const newInitialIndex = toInitialSingle[initialIndex]
+			const newFinalIndex = toFinalSingle[finalIndex]
 
-			result.push(String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00))
+			if (newInitialIndex !== initialIndex || newFinalIndex !== finalIndex) {
+				const medialIndex = ((base % 588) / 28) | 0
+				result += String.fromCharCode(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00)
+			} else {
+				result += str[i]
+			}
 		} else {
-			result.push(toSingleConsonantHash[char] || char)
+			const ch = str[i]
+			result += toSingleConsonantHash[ch] ?? ch
 		}
 	}
 
-	return result.join("")
+	return result
 }
