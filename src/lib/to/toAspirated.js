@@ -2,25 +2,14 @@ import { toAspiratedMap } from "../../utils/chars.js"
 import hash from "../../utils/hash.js"
 
 const toAspiratedHash = hash(toAspiratedMap, { conversionMap: true })
-const toInitialAspiratedIndexHash = {
-	0: 15,
-	1: 15,
-	3: 16,
-	4: 16,
-	7: 17,
-	8: 17,
-	9: 10,
-	12: 14,
-	13: 14
-}
-const toFinalAspiratedIndexHash = {
-	1: 24,
-	2: 24,
-	7: 25,
-	17: 26,
-	19: 20,
-	22: 23
-}
+// prettier-ignore
+const toInitialAspirated = new Int8Array([
+	15, 15, 2, 16, 16, 5, 6, 17, 17, 9, 10, 11, 14, 14, 14, 15, 16, 17, 18
+])
+// prettier-ignore
+const toFinalAspirated = new Int8Array([
+	0, 24, 24, 3, 4, 5, 6, 25, 8, 9, 10, 11, 12, 13, 14, 15, 16, 26, 18, 19, 20, 21, 23, 23, 24, 25, 26, 27
+])
 
 /**
  * Converts all consonants into their aspirated form.
@@ -36,24 +25,29 @@ const toFinalAspiratedIndexHash = {
 export default function toAspirated(str) {
 	if (typeof str !== "string") throw new TypeError("Expected str to be a string")
 
-	const result = []
+	let result = ""
 
-	for (const char of str) {
-		const charCode = char.codePointAt(0)
+	for (let i = 0; i < str.length; i++) {
+		const charCode = str.charCodeAt(i)
 
 		if (0xac00 <= charCode && charCode <= 0xd7a3) {
 			const base = charCode - 0xac00
-			const initialIndex = ~~(base / 588)
-			const medialIndex = ~~((base % 588) / 28)
+			const initialIndex = (base / 588) | 0
 			const finalIndex = base % 28
-			const newInitialIndex = toInitialAspiratedIndexHash[initialIndex] || initialIndex
-			const newFinalIndex = toFinalAspiratedIndexHash[finalIndex] || finalIndex
+			const newInitialIndex = toInitialAspirated[initialIndex]
+			const newFinalIndex = toFinalAspirated[finalIndex]
 
-			result.push(String.fromCodePoint(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00))
+			if (newInitialIndex !== initialIndex || newFinalIndex !== finalIndex) {
+				const medialIndex = ((base % 588) / 28) | 0
+				result += String.fromCharCode(newInitialIndex * 588 + medialIndex * 28 + newFinalIndex + 0xac00)
+			} else {
+				result += str[i]
+			}
 		} else {
-			result.push(toAspiratedHash[char] || char)
+			const ch = str[i]
+			result += toAspiratedHash[ch] ?? ch
 		}
 	}
 
-	return result.join("")
+	return result
 }
