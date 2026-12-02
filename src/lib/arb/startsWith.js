@@ -16,17 +16,30 @@ import split from "./split.js"
  * @param {boolean} [options.decouple] Decouples the composite letters before performing the search (default: `true`)
  * @returns {boolean}
  */
-export default function startsWith(str, searchStr, options = {}) {
+export default function startsWith(str, searchStr, options) {
 	if (typeof str !== "string") throw new TypeError("Expected str to be a string")
 	if (typeof searchStr !== "string") throw new TypeError("Expected searchStr to be a string")
 
 	if (!str.length || !searchStr.length) return false
 
-	if (!options || options.constructor !== Object) options = {}
-	if (typeof options.decouple !== "boolean") options.decouple = true
+	const decouple = options && options.constructor === Object && typeof options.decouple === "boolean" ? options.decouple : true
 
-	const splitStr = split(str, { decouple: options.decouple }).join("")
-	const splitSearchStr = split(searchStr, { decouple: options.decouple }).join("")
+	const splitSearch = split(searchStr, { decouple })
+	const targetLen = splitSearch.length
 
-	return splitStr.startsWith(splitSearchStr)
+	let end = Math.min(str.length, targetLen * 2)
+	if (end < str.length) {
+		const lastCode = str.charCodeAt(end - 1)
+		if (0xd800 <= lastCode && lastCode <= 0xdbff) end++
+	}
+
+	const splitStr = split(end === str.length ? str : str.slice(0, end), { decouple })
+
+	if (splitStr.length < targetLen) return false
+
+	for (let i = 0; i < targetLen; i++) {
+		if (splitStr[i] !== splitSearch[i]) return false
+	}
+
+	return true
 }
